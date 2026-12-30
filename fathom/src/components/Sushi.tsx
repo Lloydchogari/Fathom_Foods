@@ -65,9 +65,11 @@ export default function Sushi() {
             {edge.map(([x, y], i) => (
               <motion.path key={i} strokeWidth={0.18}
                 d={`M${cx} ${cy} L${(cx + x) / 2 + (i % 2 ? 3 : -3)} ${(cy + y) / 2 + (i % 3) * 2} L${x} ${y}`}
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={seen ? { pathLength: 1, opacity: [0, 1, 1, 0] } : {}}
-                transition={{ pathLength: { duration: 0.35, delay: 0.3 }, opacity: { duration: 1.3, delay: 0.3, times: [0, 0.1, 0.6, 1] } }} />
+                {...({
+                  initial: { pathLength: 0, opacity: 0 },
+                  animate: seen ? { pathLength: 1, opacity: [0, 1, 1, 0] } : {},
+                  transition: { pathLength: { duration: 0.35, delay: 0.3 }, opacity: { duration: 1.3, delay: 0.3, times: [0, 0.1, 0.6, 1] } },
+                } as object)} />
             ))}
           </svg>
         </div>

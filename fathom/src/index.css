@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@theme {
+  --font-display: "Fraunces", serif;
+  --font-sans: "Manrope", sans-serif;
+  --color-abyss: #02070f;
+  --color-foam: #eafaf7;
+  --color-coral: #ff8a6b;
+  --color-glow: #6ff5dc;
+}
+body { @apply bg-abyss text-foam font-sans antialiased; }
+h1, h2, h3 { @apply font-display font-light; }
+:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 3px; }
+.wave { animation: drift 14s linear infinite; }
+.ray { animation: sway 9s ease-in-out infinite alternate; transform-origin: top; }
+.bubble { animation: rise linear infinite; }
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes sway { from { transform: rotate(14deg); } to { transform: rotate(24deg); } }
+@keyframes rise { from { transform: translateY(0); opacity: .6; } to { transform: translateY(-90vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wave, .ray, .bubble { animation: none; } }
+
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}

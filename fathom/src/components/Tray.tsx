@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 export default function Tray() {
@@ -9,15 +10,12 @@ export default function Tray() {
     const video = videoRef.current;
     if (!section || !video) return;
 
-    const start = () => {
-      try { video.currentTime = 0; } catch {}
-      video.play().catch(() => {});
-    };
-
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) start();
-        else video.pause();
+        if (entry.isIntersecting) {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        } else video.pause();
       },
       { threshold: 0.4 }
     );
@@ -27,33 +25,39 @@ export default function Tray() {
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative overflow-hidden bg-white text-abyss"
-    >
-      <div className="mx-auto grid min-h-svh max-w-6xl items-center gap-10 px-6 py-24 md:grid-cols-2 md:gap-16 md:px-16 md:py-0">
-        {/* Copy — left column */}
-        <div className="order-2 text-center md:order-1 md:text-left">
-          <h2 className="text-5xl md:text-7xl">The sharing tray</h2>
-          <p className="mt-4 text-lg text-abyss/70">
+    <section ref={sectionRef} className="relative flex min-h-svh items-center overflow-hidden bg-[#0a1a45] text-white">
+      <video
+        ref={videoRef}
+        src="/videos/tray.mp4"
+        poster="/images/roll.jpg"
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-[#0a1a45]/80 via-[#081536]/60 to-[#03060f]/80" />
+
+      {/* soft fade from the aqua screen above */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#8fd6d3] via-[#2f6f8f]/60 to-transparent" />
+
+      {/* floating text */}
+      <motion.div
+        className="relative mx-auto w-full max-w-6xl px-6 py-24 text-center md:px-16 md:text-left"
+        initial={{ opacity: 0, y: 60 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ amount: 0.4 }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className="mx-auto max-w-md [text-shadow:0_2px_20px_rgba(0,0,0,0.8)] md:mx-0">
+          <h2 className="text-5xl md:text-7xl">The Best sharing tray</h2>
+          <p className="mt-4 text-lg text-white/80">
             A bit of everything from the sea, made for the middle of the table.
           </p>
-          <p className="mt-4 text-2xl text-[#c2452b]">$95 for four</p>
+          <p className="mt-4 text-2xl text-orange-400">$95 for four</p>
         </div>
-
-        {/* Video — right column */}
-        <div className="order-1 flex justify-center md:order-2 md:justify-end">
-          <video
-            ref={videoRef}
-            src="/videos/tray.mp4"
-            poster="/images/roll.jpg"
-            muted
-            playsInline
-            preload="auto"
-            className="aspect-square w-full max-w-[560px] object-fit"
-            />
-        </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

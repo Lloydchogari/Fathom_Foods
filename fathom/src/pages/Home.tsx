@@ -1,6 +1,6 @@
 import { MotionConfig } from "motion/react";
 import Hero from "../components/Hero";
-import Reserve from "../components/Reserve";
+import Footer from "../components/Footer";
 import Deep from "../components/Deep";
 import Sushi from "../components/Sushi";
 import Tray from "../components/Tray";
@@ -17,7 +17,7 @@ export default function Home() {
         <SushiCards />
         <Deep />
         <Tray />
-        <Reserve />
+        <Footer />
       </div>
     </MotionConfig>
   );

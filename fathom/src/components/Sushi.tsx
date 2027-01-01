@@ -7,7 +7,8 @@ const [cx, cy] = [50, 45];
 
 export default function Sushi() {
   const ref = useRef<HTMLElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0.45 });
+  const seen = useInView(ref, { once: true, amount: 0.3 }); // glass breaks once
+  const inView = useInView(ref, { amount: 0.3 }); // content slides in and out every time
   const reduced = useReducedMotion();
   const [broken, setBroken] = useState(false);
   const rx = useSpring(useMotionValue(0), { stiffness: 120, damping: 14 });
@@ -20,15 +21,18 @@ export default function Sushi() {
     rx.set((0.5 - (e.clientY - r.top) / r.height) * 24);
   };
 
+  const show = reduced || inView;
+  const wait = broken || reduced ? 0 : 1.3; // first visit: let the glass fall first
+  const ease = [0.16, 1, 0.3, 1] as const;
   const side = (from: number) => ({
     initial: { opacity: 0, x: from },
-    animate: seen ? { opacity: 1, x: 0 } : {},
-    transition: { duration: 0.9, delay: reduced ? 0 : 1.5 },
+    animate: show ? { opacity: 1, x: 0 } : { opacity: 0, x: from },
+    transition: { duration: show ? 1.2 : 0.6, delay: show ? wait : 0, ease },
   });
 
   return (
     <section ref={ref} onPointerMove={tilt} onPointerLeave={() => { rx.set(0); ry.set(0); }}
-      className="relative flex min-h-[78svh] items-center overflow-hidden rounded-t-[2.5rem] bg-white px-6 text-abyss md:rounded-t-[4rem] py-16 md:px-16">
+      className="relative flex min-h-[78svh] items-center overflow-hidden bg-white px-6 text-abyss py-16 md:px-16">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-10 text-center md:grid-cols-[1fr_2fr_1fr]">
         <motion.div {...side(-60)} className="md:text-left">
           <h2 className="text-5xl md:text-6xl">The sushi counter</h2>
@@ -37,8 +41,9 @@ export default function Sushi() {
 
         <motion.div style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }} className="mix-blend-multiply">
           <motion.img src="/images/sushi.jpg" alt="Plate of sushi" className="mx-auto h-auto max-h-[55svh] w-full object-contain"
-            initial={{ scale: 0.75, rotate: -25 }} animate={seen ? { scale: 1, rotate: 0 } : {}}
-            transition={{ type: "spring", stiffness: 60, damping: 12, delay: reduced ? 0 : 1.1 }} />
+            initial={{ opacity: 0, y: 120, scale: 0.7, rotate: -40 }}
+            animate={show ? { opacity: 1, y: 0, scale: 1, rotate: 0 } : { opacity: 0, y: 120, scale: 0.7, rotate: -40 }}
+            transition={{ duration: show ? 1.4 : 0.6, delay: show ? wait : 0, ease }} />
         </motion.div>
 
         <motion.div {...side(60)} className="md:text-right">
